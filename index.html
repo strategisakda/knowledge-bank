@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge Bank คลังความรู้ พช.พัทลุง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#1d2a6d;--pink:#d6336c;--gold:#f2a93b;--bg:#f6f7fb;--line:#e4e7f0}
+html{scroll-behavior:smooth}
+body{font-family:Prompt,"Leelawadee UI",Tahoma,sans-serif;background:var(--bg);color:#222b45;line-height:1.6}
+a{color:inherit;text-decoration:none}
+header{background:linear-gradient(120deg,#1d2a6d,#4b3f9e 55%,#d6336c);color:#fff;text-align:center;padding:56px 20px 70px}
+header h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:700;letter-spacing:.5px}
+header p.sub{font-size:clamp(1.1rem,3vw,1.5rem);color:#ffd98a}
+header p{font-weight:300}
+nav{position:sticky;top:0;z-index:9;background:#fff;box-shadow:0 2px 14px rgba(29,42,109,.1);display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px}
+nav a{padding:8px 18px;border-radius:99px;font-weight:500;color:var(--navy)}
+nav a:hover{background:var(--navy);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:0 18px}
+section{padding-top:64px;scroll-margin-top:20px}
+h2{color:var(--navy);font-size:1.6rem;border-left:6px solid var(--pink);padding-left:14px;margin-bottom:22px}
+h3{color:var(--navy);font-size:1.1rem;margin:28px 0 14px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:.2s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(29,42,109,.16)}
+.cover{aspect-ratio:3/4;background:#e9ebf5 center/contain;display:grid;place-items:center;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:top}
+.thumb{aspect-ratio:16/9;width:100%;object-fit:cover;display:block}
+.body{padding:12px 14px;font-size:.93rem}
+.course{padding:22px;min-height:130px;border-top:5px solid var(--gold);justify-content:space-between;gap:10px}
+.course b{color:var(--navy);font-weight:500;font-size:1.05rem}
+.course span{color:var(--pink);font-size:.9rem}
+#q{width:100%;max-width:460px;font:inherit;padding:11px 18px;border:2px solid var(--line);border-radius:99px;outline:none}
+#q:focus{border-color:var(--navy)}
+#none{display:none;margin-top:20px}
+footer{margin-top:80px;background:var(--navy);color:#fff;text-align:center;padding:28px 16px;font-weight:300}
+</style>
+</head>
+<body>
+<header>
+  <p>ยินดีต้อนรับสู่ระบบ</p>
+  <h1>Knowledge Bank</h1>
+  <p class="sub">คลังความรู้เพื่อชาว พช.พัทลุง</p>
+  <p>ระบบสารสนเทศเพื่อการพัฒนาชุมชน PT-RSM+ · สำนักงานพัฒนาชุมชนจังหวัดพัทลุง</p>
+</header>
+<nav>
+  <a href="#learn">E-learning</a>
+  <a href="#library">ห้องสมุดของเรา</a>
+  <a href="#activity">กิจกรรมเด่น 2569</a>
+  <a href="#podcast">Podcast</a>
+</nav>
+<main>
+  <section id="learn"><h2>E-learning จากหน่วยงาน/สถาบันต่าง ๆ</h2><div class="grid wide" id="courses"></div></section>
+  <section id="library"><h2>ห้องสมุดของเรา (Our Library)</h2>
+    <input id="q" type="search" placeholder="ค้นหาเอกสาร เช่น ควนขนุน, แผนจังหวัด">
+    <div id="shelves"></div><p id="none">ไม่พบเอกสารที่ค้นหา</p>
+  </section>
+  <section id="activity"><h2>สรุปกิจกรรมเด่นประจำเดือน สพจ.พัทลุง ปี 2569</h2><div class="grid wide" id="videos"></div></section>
+  <section id="podcast"><h2>พช.พัทลุง PODCAST</h2><div class="grid wide" id="pods"></div></section>
+</main>
+<footer>จัดทำโดย สำนักงานพัฒนาชุมชนจังหวัดพัทลุง</footer>
+
+<script>
+/* ===== แก้ไข/เพิ่มข้อมูลได้ที่ส่วนนี้ ===== */
+const COURSES = [
+  ["สำนักงาน ก.พ.", "https://learningportal.ocsc.go.th/learningportal"],
+  ["THAI MOOC", "https://thaimooc.ac.th/"],
+  ["สำนักงาน ป.ป.ช.", "https://aced.nacc.go.th/"],
+  ["มหาวิทยาลัยเชียงใหม่", "https://www.lifelong.cmu.ac.th/career-skills"],
+  ["มหาวิทยาลัยเกษตรศาสตร์", "https://kumooc.ku.th/"],
+  ["กรมการพัฒนาชุมชน", "https://kmlearning.cdd.go.th/lms/"],
+  ["ตลาดหลักทรัพย์แห่งประเทศไทย", "https://kmlearning.cdd.go.th/lms/"]
+];
+
+// [ชื่อเอกสาร, รหัสไฟล์ Google Drive]
+const SHELVES = {
+  "นโยบายและแผนระดับประเทศ ภาค กลุ่มจังหวัด": [
+    ["นโยบายรัฐบาลอนุทิน 2569", "1I6FofDhQQGljTET0R5zPkhhj1iXqNc2o"],
+    ["เป้าหมายและแนวทางการพัฒนาภาค พ.ศ. 2566-2570", "1emo0I12augThTwSb4gyaxUbum-PtdfPu"],
+    ["แผนพัฒนากลุ่มจังหวัดภาคใต้ฝั่งอ่าวไทย (2566-2570) ฉบับทบทวน ปีงบประมาณ 2570", "1Mu507DgdH22IJZJbVKvI2AZRyYWaeAzu"],
+    ["วัตถุประสงค์และทิศทางในอนาคต กลุ่มจังหวัดอ่าวไทย (2566-2570)", "1P8jMsuGCzjyO8rQ07riKFXGl4lpFI42u"]
+  ],
+  "จังหวัดพัทลุง": [
+    ["เป้าหมายการพัฒนาจังหวัดพัทลุง 20 ปี", "1PBLzg_dLHdwL49_xJG-Hz1N8dUpYfQcf"],
+    ["แผนพัฒนาจังหวัดพัทลุง พ.ศ. 2566-2570", "1Mvp6K4oVmY9NBWWGrbA8AQjet8nhlt82"],
+    ["แผนพัฒนาชุมชนเชิงพื้นที่ สพจ.พัทลุง", "1YluIeyifz05kmRf_NKAa4rmo-W2DXWOC"],
+    ["แผนพัฒนาชุมชนเชิงพื้นที่ จังหวัดพัทลุง ปี 2568-2570 (ฉบับปรับปรุง ส.ค. 2569)", "1dIcUwNuwLWRkH7UhkztxHqlsJR-9HD3k"]
+  ],
+  "แผนพัฒนาชุมชนเชิงพื้นที่ระดับอำเภอ ปี 2569-2570": [
+    ["อำเภอเมืองพัทลุง", "1wCgaQgJIS-5qPtlnf8GrsQDWMQ5Ch60j"],
+    ["อำเภอกงหรา", "1JFzYNkmLJH9kzgxPrNonOHXaxxNgoXjc"],
+    ["อำเภอเขาชัยสน", "1QQzE69maVYOrR_fSGhjOKXN8OKUGm_zu"],
+    ["อำเภอควนขนุน", "19yGSVn1-i2Me3KeBx2e5Mje6sBPEAHba"],
+    ["อำเภอตะโหมด", "1b3V7bB97gXdFALHO7VB88_Op6Vg55Lol"],
+    ["อำเภอปากพะยูน", "1G1LcisX-hwy6cf2vZdTdZC4bKMdEmAZZ"],
+    ["อำเภอป่าบอน", "1oR6WIL6YyO-IHF3jt11r_xjCvSMwqZdB"],
+    ["อำเภอป่าพะยอม", "1dSZmsJB94OjpBfGbMWF7VuTGaj9-N8k7"],
+    ["อำเภอศรีนครินทร์", "1xoOTpOgkNWgOZOVBsywef1REZdhXjnkx"],
+    ["อำเภอศรีบรรพต", "18RdOW3ZKyFJsAazlwBh5z68WeptHhNtV"]
+  ],
+  "คู่มือและเอกสารอื่น": [
+    ["คู่มือการดำเนินงานโครงการ กข.คจ.", "1YeCP7I51qWfHgVyomy0_hxh7zUBrt6lG"],
+    ["คู่มือแนวทางฯ (สิ่งที่ส่งมาด้วย 2)", "1hI9GkSzB_ECsyTKeiZk7foJ5DzeW4aFF"],
+    ["เอกสารประกอบการตรวจเยี่ยม พช. (มท.2)", "1KOOz_dCTZNXS1XiWDIg4iCsKbwW-BbQv"],
+    ["แผนพัฒนาชุมชนเชิงพื้นที่ ศพช.ยะลา", "1RZ_1hrogWskGE-i8DtziWamg40LUkJ6F"],
+    ["เอกสารประกวด PT-RSM PLUS", "1DBRpxOjrCaxFA-lMMuO1gWb3IbnSGhqr"],
+    ["โฟลเดอร์เอกสาร (ต้องลงชื่อเข้าใช้)", "1CAayQ_iHCTv52DWCIq0T_Tdbvi2iBvBo", "folder"],
+    ["เอกสาร (ลิงก์เดิมเปิดไม่ได้)", "1s0D6NkLubvVrmml_2cs1hPAHUqyAHVI5"]
+  ]
+};
+
+// [ชื่อ, รหัสวิดีโอ YouTube]
+const VIDEOS = [
+  ["ธันวาคม 2568", "5NlI6DDPUyM"], ["มกราคม 2569", "IJ52bYZY9uY"], ["กุมภาพันธ์ 2569", "amcb_XrmRwE"],
+  ["มีนาคม 2569", "oPHv6skiUVU"], ["เมษายน 2569", "XBNdROetCtk"], ["พฤษภาคม - มิถุนายน 2569", "Ta8472Bdl-A"],
+  ["กรกฎาคม 2569", "n1KPO-VEGo0"]
+];
+const PODCASTS = [
+  ["EP1 สรุปคำแถลงนโยบายคณะรัฐมนตรี นายอนุทิน ชาญวีรกูล", "431_Zc2Mo9Q"],
+  ["EP2 สรุปสาระสำคัญ พ.ร.ฎ. การบริหารงานเชิงพื้นที่แบบบูรณาการ", "TrswUjYW9cg"]
+];
+/* ===== จบส่วนข้อมูล ===== */
+
+const link = (href, cls, html) => `<a class="card ${cls}" href="${href}" target="_blank" rel="noopener">${html}</a>`;
+courses.innerHTML = COURSES.map(([n,u]) => link(u, "course", `<b>${n}</b><span>เข้าเรียน →</span>`)).join("");
+const video = ([n,id]) => link(`https://www.youtube.com/watch?v=${id}`, "", `<img class="thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"><div class="body">▶ ${n}</div>`);
+videos.innerHTML = VIDEOS.map(video).join("");
+pods.innerHTML = PODCASTS.map(video).join("");
+shelves.innerHTML = Object.entries(SHELVES).map(([title, docs]) => `<div class="shelf"><h3>${title}</h3><div class="grid">${docs.map(([n,id,type]) => link(
+  type === "folder" ? `https://drive.google.com/drive/folders/${id}` : `https://drive.google.com/file/d/${id}/view`, "doc",
+  `<div class="cover">${type === "folder" ? "📁" : `<img loading="lazy" alt="" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=${id}&sz=w400" onerror="this.replaceWith('📄')">`}</div><div class="body">${n}</div>`)).join("")}</div></div>`).join("");
+
+q.addEventListener("input", () => {
+  const k = q.value.trim().toLowerCase();
+  let total = 0;
+  document.querySelectorAll(".shelf").forEach(s => {
+    const all = s.querySelector("h3").textContent.toLowerCase().includes(k);
+    let shown = 0;
+    s.querySelectorAll(".doc").forEach(d => {
+      const hit = all || d.textContent.toLowerCase().includes(k);
+      d.style.display = hit ? "" : "none";
+      if (hit) shown++;
+    });
+    s.style.display = shown ? "" : "none";
+    total += shown;
+  });
+  none.style.display = total ? "none" : "block";
+});
+</script>
+</body>
+</html>
