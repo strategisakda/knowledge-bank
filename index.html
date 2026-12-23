@@ -274,6 +274,20 @@ footer b::before{content:none}
 .foot-row{grid-template-columns:1fr}
 footer{margin-top:100px;margin-bottom:-96px;padding-bottom:170px}
 }
+/* ===== พื้นหลังลายการเรียนรู้ ===== */
+body{background-color:#fffaf2;background-image:url(assets/bg.svg),radial-gradient(520px 520px at 0% 22%,rgba(255,190,215,.38),transparent 70%),radial-gradient(560px 560px at 100% 40%,rgba(170,220,255,.42),transparent 70%),radial-gradient(520px 520px at 0% 62%,rgba(190,235,190,.4),transparent 70%),radial-gradient(520px 520px at 100% 82%,rgba(255,224,140,.38),transparent 70%);background-size:420px 420px,100% 100%,100% 100%,100% 100%,100% 100%;background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+.head h2,.head em{position:relative}
+h2{text-shadow:0 3px 0 #fff}
+/* การ์ดอยู่กึ่งกลางหน้า */
+.grid{display:flex;flex-wrap:wrap;justify-content:center}
+.grid>.item,.grid>.add{width:202px}
+.grid.wide>.item,.grid.wide>.add{width:340px;max-width:100%}
+.shelf .grid{text-align:left}
+@media(max-width:640px){
+body{background-size:300px 300px,100% 100%,100% 100%,100% 100%,100% 100%}
+.grid>.item,.grid>.add{width:calc(50% - 6px)}
+.grid.wide>.item,.grid.wide>.add{width:100%}
+}
 </style>
 </head>
 <body>
