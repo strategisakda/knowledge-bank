@@ -8,80 +8,144 @@
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--navy:#1d2a6d;--pink:#d6336c;--gold:#f2a93b;--bg:#f6f7fb;--line:#e4e7f0}
+:root{--navy:#16205c;--violet:#5b45c9;--pink:#e0427a;--gold:#f5b23d;--ink:#1f2544;--muted:#6b7194;--bg:#f5f6fc;--line:#e6e8f4;--shadow:0 6px 24px rgba(30,35,100,.07)}
 html{scroll-behavior:smooth}
-body{font-family:Prompt,"Leelawadee UI",Tahoma,sans-serif;background:var(--bg);color:#222b45;line-height:1.6}
+body{font-family:Prompt,"Leelawadee UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
-header{background:linear-gradient(120deg,#1d2a6d,#4b3f9e 55%,#d6336c);color:#fff;text-align:center;padding:56px 20px 70px}
-header h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:700;letter-spacing:.5px}
-header p.sub{font-size:clamp(1.1rem,3vw,1.5rem);color:#ffd98a}
-header p{font-weight:300}
-nav{position:sticky;top:0;z-index:9;background:#fff;box-shadow:0 2px 14px rgba(29,42,109,.1);display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px}
-nav a{padding:8px 18px;border-radius:99px;font-weight:500;color:var(--navy)}
-nav a:hover{background:var(--navy);color:#fff}
-main{max-width:1100px;margin:0 auto;padding:0 18px}
-section{padding-top:64px;scroll-margin-top:20px}
-h2{color:var(--navy);font-size:1.6rem;border-left:6px solid var(--pink);padding-left:14px;margin-bottom:22px}
-h3{color:var(--navy);font-size:1.1rem;margin:28px 0 14px}
-.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
-.grid.wide{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:.2s;display:flex;flex-direction:column}
-.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(29,42,109,.16)}
-.cover{aspect-ratio:3/4;background:#e9ebf5 center/contain;display:grid;place-items:center;overflow:hidden}
-.cover img{width:100%;height:100%;object-fit:cover;object-position:top}
-.thumb{aspect-ratio:16/9;width:100%;object-fit:cover;display:block}
-.body{padding:12px 14px;font-size:.93rem}
-.course{padding:22px;min-height:130px;border-top:5px solid var(--gold);justify-content:space-between;gap:10px}
-.course b{color:var(--navy);font-weight:500;font-size:1.05rem}
-.course span{color:var(--pink);font-size:.9rem}
-#q{width:100%;max-width:460px;font:inherit;padding:11px 18px;border:2px solid var(--line);border-radius:99px;outline:none}
-#q:focus{border-color:var(--navy)}
-#none{display:none;margin-top:20px}
-footer{margin-top:80px;background:var(--navy);color:#fff;text-align:center;padding:28px 16px;font-weight:300}
-.cover [hidden]{display:none}
-.blank{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;text-align:center;font-size:2.4rem;color:var(--navy);width:100%;height:100%;justify-content:center;background:linear-gradient(160deg,#eef0fb,#fbe9f1)}
-.blank small{font-size:.85rem;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
-.item{display:flex;flex-direction:column;gap:6px}
+
+header{position:relative;overflow:hidden;color:#fff;text-align:center;padding:84px 20px 118px;background:radial-gradient(900px 500px at 85% -10%,#e0427a 0,transparent 60%),radial-gradient(800px 500px at 0% 110%,#1aa6b7 0,transparent 55%),linear-gradient(135deg,#111a52,#2c2a86 55%,#5b45c9)}
+header::before,header::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.14)}
+header::before{width:520px;height:520px;top:-280px;left:-120px;box-shadow:0 0 0 70px rgba(255,255,255,.035)}
+header::after{width:380px;height:380px;bottom:-250px;right:-60px;box-shadow:0 0 0 60px rgba(255,255,255,.04)}
+header>*{position:relative;z-index:1}
+.pill{display:inline-block;padding:6px 18px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);font-size:.85rem;backdrop-filter:blur(6px)}
+header h1{font-size:clamp(2.6rem,8vw,4.8rem);font-weight:700;line-height:1.15;margin:18px 0 4px;letter-spacing:-.5px;text-shadow:0 8px 30px rgba(0,0,0,.25)}
+header h1 span{background:linear-gradient(90deg,#ffd98a,#ff9fbe);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+header .sub{font-size:clamp(1.15rem,3vw,1.6rem);font-weight:500}
+header .org{font-weight:300;opacity:.82;margin-top:6px;font-size:.95rem}
+
+.stats{position:relative;z-index:2;max-width:860px;margin:-56px auto 0;padding:0 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stats a{background:#fff;border-radius:20px;padding:18px 10px;text-align:center;box-shadow:0 14px 40px rgba(30,35,100,.14);transition:.25s}
+.stats a:hover{transform:translateY(-6px)}
+.stats i{display:block;font-style:normal;font-size:1.6rem}
+.stats b{display:block;font-size:1.9rem;font-weight:700;color:var(--violet);line-height:1.3}
+.stats small{color:var(--muted);font-size:.82rem}
+
+nav{position:sticky;top:12px;z-index:9;margin:22px auto 0;width:max-content;max-width:calc(100% - 24px);display:flex;gap:4px;padding:6px;border-radius:99px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--shadow);overflow-x:auto;scrollbar-width:none}
+nav a{padding:8px 20px;border-radius:99px;font-weight:500;font-size:.92rem;color:var(--navy);white-space:nowrap;transition:.2s}
+nav a:hover{background:linear-gradient(100deg,var(--violet),var(--pink));color:#fff}
+
+main{max-width:1140px;margin:0 auto;padding:0 18px}
+section{padding-top:80px;scroll-margin-top:20px}
+.head{margin-bottom:26px}
+.head em{font-style:normal;font-size:.78rem;font-weight:700;letter-spacing:2.5px;color:var(--pink);text-transform:uppercase}
+h2{color:var(--navy);font-size:clamp(1.45rem,3.5vw,2rem);font-weight:700;line-height:1.35}
+h2::after{content:"";display:block;width:64px;height:5px;border-radius:9px;margin-top:10px;background:linear-gradient(90deg,var(--violet),var(--pink))}
+h3{color:var(--navy);font-size:1.08rem;font-weight:500;margin:38px 0 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h3::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--pink);transform:rotate(45deg)}
+
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(195px,1fr))}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.item{display:flex;flex-direction:column;gap:8px}
 .item>.card{flex:1}
-.tools{display:flex;gap:4px;flex-wrap:wrap}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;color:var(--navy)}
-.add{border:2px dashed var(--pink);color:var(--pink);min-height:90px;border-radius:16px}
-.wide-add{width:100%;min-height:50px;margin-top:22px}
-#bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;box-shadow:0 -4px 18px rgba(0,0,0,.15);padding:12px;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s,border-color .25s}
+.card:hover{transform:translateY(-6px);box-shadow:0 20px 44px rgba(60,45,160,.18);border-color:#cfc8f5}
+.card:focus-visible,nav a:focus-visible,.stats a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+#courses .item{--c:#5b45c9}
+#courses .item:nth-child(6n+2){--c:#e0427a}
+#courses .item:nth-child(6n+3){--c:#0f9d8a}
+#courses .item:nth-child(6n+4){--c:#e58a0b}
+#courses .item:nth-child(6n+5){--c:#2f7de1}
+#courses .item:nth-child(6n){--c:#8b3fbf}
+.course{flex-direction:row;align-items:center;gap:16px;padding:20px;position:relative}
+.course::before{content:"🎓";flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:1.6rem;background:var(--c);box-shadow:0 8px 18px -6px var(--c)}
+.course b{display:block;color:var(--navy);font-weight:500;font-size:1.02rem;line-height:1.45}
+.course span{color:var(--c);font-size:.85rem;font-weight:500}
+.course div{min-width:0}
+
+.cover{aspect-ratio:3/4;margin:10px 10px 0;border-radius:13px;background:#eceefa;display:grid;place-items:center;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .4s}
+.card:hover .cover img{transform:scale(1.05)}
+.cover [hidden]{display:none}
+.blank{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;font-size:2.4rem;color:var(--navy);width:100%;height:100%;background:linear-gradient(160deg,#eef0fb,#fbe9f1)}
+.blank small{font-size:.85rem;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.body{padding:12px 16px 16px;font-size:.92rem;line-height:1.55}
+.media{position:relative;overflow:hidden}
+.thumb{aspect-ratio:16/9;width:100%;object-fit:cover;display:block;transition:transform .4s}
+.card:hover .thumb{transform:scale(1.06)}
+.media::after{content:"▶";position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding-left:4px;color:#fff;font-size:1.2rem;background:rgba(224,66,122,.92);box-shadow:0 0 0 8px rgba(255,255,255,.28);transition:transform .25s}
+.card:hover .media::after{transform:scale(1.12)}
+
+.search{position:relative;max-width:520px}
+.search::before{content:"🔍";position:absolute;left:20px;top:50%;transform:translateY(-50%);opacity:.6}
+#q{width:100%;font:inherit;padding:14px 20px 14px 52px;border:1px solid var(--line);border-radius:99px;background:#fff;box-shadow:var(--shadow);outline:none;transition:.2s}
+#q:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(91,69,201,.16)}
+#none{display:none;margin-top:24px;color:var(--muted)}
+
+footer{margin-top:100px;color:#fff;text-align:center;padding:44px 16px;font-weight:300;background:linear-gradient(135deg,#111a52,#2c2a86)}
+footer b{display:block;font-weight:500;font-size:1.15rem;margin-bottom:2px}
+
+button{font:inherit;font-size:.88rem;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 11px;color:var(--navy)}
+button:hover{border-color:var(--violet)}
+.tools{display:flex;gap:5px;flex-wrap:wrap}
+.add{border:2px dashed #c9bff2;background:rgba(255,255,255,.6);color:var(--violet);min-height:96px;border-radius:20px;font-weight:500}
+.wide-add{width:100%;min-height:56px;margin-top:26px}
+#bar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:10;width:max-content;max-width:calc(100% - 20px);background:rgba(22,32,92,.96);color:#fff;border-radius:99px;box-shadow:0 14px 40px rgba(0,0,0,.3);padding:10px 14px 10px 22px;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
 .editing #bar{display:flex}
-.editing{padding-bottom:90px}
-.primary{background:var(--pink);border-color:var(--pink);color:#fff;padding:8px 24px}
-dialog{margin:auto;border:0;border-radius:16px;padding:24px;width:min(440px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
-dialog::backdrop{background:rgba(20,25,60,.5)}
-dialog label{display:block;margin-top:12px;font-size:.9rem}
-dialog input{display:block;width:100%;font:inherit;padding:9px 12px;border:2px solid var(--line);border-radius:10px;margin-top:4px}
-dialog menu{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
-#loginBtn{margin-top:12px;background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.editing{padding-bottom:100px}
+.primary{background:linear-gradient(100deg,var(--violet),var(--pink));border:0;color:#fff;padding:9px 26px;border-radius:99px}
+dialog{margin:auto;border:0;border-radius:22px;padding:28px;width:min(460px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(17,26,82,.55);backdrop-filter:blur(4px)}
+dialog h3{margin:0}
+dialog label{display:block;margin-top:14px;font-size:.9rem}
+dialog input{display:block;width:100%;font:inherit;padding:10px 13px;border:1px solid var(--line);border-radius:12px;margin-top:5px}
+dialog input:focus{outline:3px solid rgba(91,69,201,.25);border-color:var(--violet)}
+dialog menu{display:flex;gap:8px;justify-content:flex-end;margin-top:22px}
+#loginBtn{margin-top:16px;background:transparent;color:#fff;border-color:rgba(255,255,255,.35);border-radius:99px;padding:7px 18px}
+
+@media(max-width:640px){
+header{padding:56px 16px 96px}
+.stats{grid-template-columns:repeat(2,1fr)}
+nav{border-radius:18px;top:8px}
+nav a{padding:7px 13px;font-size:.85rem}
+section{padding-top:60px}
+.grid{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.wide{grid-template-columns:1fr}
+.body{padding:10px 12px 14px;font-size:.84rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header>
-  <p>ยินดีต้อนรับสู่ระบบ</p>
-  <h1>Knowledge Bank</h1>
+  <span class="pill">ยินดีต้อนรับสู่ระบบ</span>
+  <h1>Knowledge <span>Bank</span></h1>
   <p class="sub">คลังความรู้เพื่อชาว พช.พัทลุง</p>
-  <p>ระบบสารสนเทศเพื่อการพัฒนาชุมชน PT-RSM+ · สำนักงานพัฒนาชุมชนจังหวัดพัทลุง</p>
+  <p class="org">ระบบสารสนเทศเพื่อการพัฒนาชุมชน PT-RSM+ · สำนักงานพัฒนาชุมชนจังหวัดพัทลุง</p>
 </header>
+<div class="stats">
+  <a href="#learn"><i>🎓</i><b id="n-courses">0</b><small>แหล่ง E-learning</small></a>
+  <a href="#library"><i>📚</i><b id="n-library">0</b><small>เอกสารในห้องสมุด</small></a>
+  <a href="#activity"><i>🎬</i><b id="n-videos">0</b><small>วิดีโอกิจกรรม</small></a>
+  <a href="#podcast"><i>🎙️</i><b id="n-pods">0</b><small>ตอน Podcast</small></a>
+</div>
 <nav>
   <a href="#learn">E-learning</a>
-  <a href="#library">ห้องสมุดของเรา</a>
+  <a href="#library">ห้องสมุด</a>
   <a href="#activity">กิจกรรมเด่น 2569</a>
   <a href="#podcast">Podcast</a>
 </nav>
 <main>
-  <section id="learn"><h2>E-learning จากหน่วยงาน/สถาบันต่าง ๆ</h2><div class="grid wide" id="courses"></div></section>
-  <section id="library"><h2>ห้องสมุดของเรา (Our Library)</h2>
-    <input id="q" type="search" placeholder="ค้นหาเอกสาร เช่น ควนขนุน, แผนจังหวัด">
+  <section id="learn"><div class="head"><em>E-learning</em><h2>เรียนออนไลน์จากหน่วยงานและสถาบันต่าง ๆ</h2></div><div class="grid wide" id="courses"></div></section>
+  <section id="library"><div class="head"><em>Our Library</em><h2>ห้องสมุดของเรา</h2></div>
+    <div class="search"><input id="q" type="search" placeholder="ค้นหาเอกสาร เช่น ควนขนุน, แผนจังหวัด"></div>
     <div id="shelves"></div><p id="none">ไม่พบเอกสารที่ค้นหา</p>
   </section>
-  <section id="activity"><h2>สรุปกิจกรรมเด่นประจำเดือน สพจ.พัทลุง ปี 2569</h2><div class="grid wide" id="videos"></div></section>
-  <section id="podcast"><h2>พช.พัทลุง PODCAST</h2><div class="grid wide" id="pods"></div></section>
+  <section id="activity"><div class="head"><em>Highlights</em><h2>สรุปกิจกรรมเด่นประจำเดือน สพจ.พัทลุง ปี 2569</h2></div><div class="grid wide" id="videos"></div></section>
+  <section id="podcast"><div class="head"><em>Podcast</em><h2>พช.พัทลุง PODCAST</h2></div><div class="grid wide" id="pods"></div></section>
 </main>
-<footer>จัดทำโดย สำนักงานพัฒนาชุมชนจังหวัดพัทลุง<br><button id="loginBtn" data-act="login" hidden>✏️ แก้ไขข้อมูล (ผู้ดูแล)</button></footer>
+<footer><b>Knowledge Bank</b>จัดทำโดย สำนักงานพัฒนาชุมชนจังหวัดพัทลุง<br><button id="loginBtn" data-act="login" hidden>✏️ แก้ไขข้อมูล (ผู้ดูแล)</button></footer>
 <div id="bar"><span>โหมดแก้ไข</span><button class="primary" data-act="save">💾 บันทึก</button><button data-act="exit">ออกจากโหมดแก้ไข</button></div>
 <dialog id="dlg"><form id="dlgForm" method="dialog"><h3 id="dlgTitle" style="margin:0"></h3><div id="dlgFields"></div>
 <menu><button type="button" onclick="dlg.close()">ยกเลิก</button><button class="primary" value="ok">ตกลง</button></menu></form></dialog>
@@ -175,7 +239,7 @@ function cover(section, full, title) {
   const [url, own] = splitCover(full);
   if (section === "videos" || section === "pods") {
     const id = ytId(url);
-    return id ? '<img class="thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg">' : "";
+    return id ? '<div class="media"><img class="thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg"></div>' : "";
   }
   const blank = '<span class="blank">📄<small>' + esc(title) + '</small></span>';
   if (own) return '<div class="cover"><img loading="lazy" alt="" referrerpolicy="no-referrer" src="' + (driveId(own) ? "https://drive.google.com/thumbnail?id=" + driveId(own) + "&sz=w400" : safe(own)) + '"></div>';
@@ -189,8 +253,8 @@ function cover(section, full, title) {
 function card(r, i) {
   const [section, , title, url] = r;
   const tools = editing ? '<div class="tools"><button data-act="up" data-i="' + i + '" title="เลื่อนไปก่อน">◀</button><button data-act="down" data-i="' + i + '" title="เลื่อนไปหลัง">▶</button><button data-act="edit" data-i="' + i + '">✏️ แก้</button><button data-act="del" data-i="' + i + '">🗑 ลบ</button></div>' : "";
-  const body = section === "courses" ? "<b>" + esc(title) + "</b><span>เข้าเรียน →</span>"
-    : cover(section, url, title) + '<div class="body">' + (section === "library" ? "" : "▶ ") + esc(title) + "</div>";
+  const body = section === "courses" ? "<div><b>" + esc(title) + "</b><span>เข้าเรียน →</span></div>"
+    : cover(section, url, title) + '<div class="body">' + esc(title) + "</div>";
   return '<div class="item' + (section === "library" ? " doc" : "") + '"><a class="card' + (section === "courses" ? " course" : "") + '" href="' + safe(splitCover(url)[0]) + '" target="_blank" rel="noopener">' + body + "</a>" + tools + "</div>";
 }
 
@@ -204,6 +268,7 @@ function render() {
   shelves.innerHTML = groups.map(g => '<div class="shelf"><h3>' + esc(g) + (editing ? ' <button data-act="rengroup" data-g="' + esc(g) + '">✏️</button> <button data-act="delgroup" data-g="' + esc(g) + '">🗑</button>' : "") + '</h3><div class="grid">'
     + of("library").filter(([r]) => r[1] === g && r[2]).map(([r,i]) => card(r,i)).join("") + addButton("library", g) + "</div></div>").join("")
     + (editing ? '<button class="add wide-add" data-act="addgroup">+ เพิ่มหมวดเอกสาร</button>' : "");
+  for (const s of ["courses", "library", "videos", "pods"]) document.getElementById("n-" + s).textContent = of(s).filter(([r]) => r[2]).length;
   document.body.classList.toggle("editing", editing);
   search();
 }
