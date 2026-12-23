@@ -256,6 +256,24 @@ footer{margin-bottom:-96px;padding-bottom:120px}
 }
 @media(max-width:640px){h3{flex-wrap:nowrap;border-radius:22px;text-align:left;font-size:.98rem}}
 .admin{display:table;margin:14px auto 0;padding:10px 22px;border-radius:20px;background:rgba(255,255,255,.1);font-size:.92rem}
+/* ===== ท้ายเว็บ ===== */
+footer{position:relative;color:var(--navy);background:linear-gradient(180deg,#d9f2ff,#e4f7dd);border:0;border-radius:0;margin-top:120px;padding:10px 16px 90px;font-weight:400}
+footer::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:56px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath fill='%23d9f2ff' d='M0 34C240-4 480-4 720 24s480 30 720-8v40H0z'/%3E%3C/svg%3E") 0 0/100% 100%}
+.foot-card{max-width:760px;margin:0 auto;background:#fff;border-radius:34px;border:3px dashed #ffd36b;padding:24px 20px 22px;box-shadow:0 8px 0 rgba(43,54,116,.08)}
+.foot-card img{display:block;margin:0 auto 6px;width:64px;height:64px}
+footer b{color:var(--navy);font-size:1.35rem}
+footer b::before{content:none}
+.motto{color:var(--muted);font-size:.9rem}
+.foot-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;text-align:left}
+.chip{display:flex;align-items:center;gap:12px;border-radius:24px;padding:14px;font-size:.88rem;line-height:1.55}
+.chip i{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:1.4rem}
+.chip small{display:block;font-family:Mitr,Prompt,sans-serif;font-size:.76rem;color:var(--muted)}
+.mint{background:#e3f7ee}.rose{background:#ffebf2}
+#loginBtn{margin-top:18px;background:#f3f1ff;border:2px solid #d9d3fb;color:var(--violet)}
+@media(max-width:640px){
+.foot-row{grid-template-columns:1fr}
+footer{margin-top:100px;margin-bottom:-96px;padding-bottom:170px}
+}
 </style>
 </head>
 <body>
@@ -294,7 +312,18 @@ footer{margin-bottom:-96px;padding-bottom:120px}
   <section id="activity"><div class="head"><em>Highlights</em><h2>สรุปกิจกรรมเด่นประจำเดือน สพจ.พัทลุง ปี 2569</h2></div><div class="grid wide" id="videos"></div></section>
   <section id="podcast"><div class="head"><em>Podcast</em><h2>พช.พัทลุง PODCAST</h2></div><div class="grid wide" id="pods"></div></section>
 </main>
-<footer><b>Knowledge Bank</b>จัดทำโดย กลุ่มงานยุทธศาสตร์การพัฒนาชุมชน<br>สำนักงานพัฒนาชุมชนจังหวัดพัทลุง<div class="admin">ผู้ดูแลระบบ นายศักดิ์ดา อินสวน<br>นักวิชาการพัฒนาชุมชนชำนาญการ</div><button id="loginBtn" data-act="login" hidden>✏️ แก้ไขข้อมูล (ผู้ดูแล)</button></footer>
+<footer>
+  <div class="foot-card">
+    <img src="assets/logo.webp" alt="" width="64" height="64" loading="lazy">
+    <b>Knowledge Bank</b>
+    <p class="motto">เรียนรู้ได้ทุกวัน เติบโตไปด้วยกัน 🌱</p>
+    <div class="foot-row">
+      <div class="chip mint"><i aria-hidden="true">🏢</i><div><small>จัดทำโดย</small>กลุ่มงานยุทธศาสตร์การพัฒนาชุมชน<br>สำนักงานพัฒนาชุมชนจังหวัดพัทลุง</div></div>
+      <div class="chip rose"><i aria-hidden="true">🧑‍💻</i><div><small>ผู้ดูแลระบบ</small>นายศักดิ์ดา อินสวน<br>นักวิชาการพัฒนาชุมชนชำนาญการ</div></div>
+    </div>
+    <button id="loginBtn" data-act="login" hidden>✏️ แก้ไขข้อมูล (ผู้ดูแล)</button>
+  </div>
+</footer>
 <button id="top" type="button" aria-label="กลับขึ้นด้านบน" title="กลับขึ้นด้านบน">⬆️</button>
 <button id="music" type="button" aria-pressed="false">🔇 <span>เปิดเพลง</span></button>
 <div id="bar"><span>โหมดแก้ไข</span><button class="primary" data-act="save">💾 บันทึก</button><button data-act="exit">ออกจากโหมดแก้ไข</button></div>
@@ -559,6 +588,12 @@ function schedule() {
     step++;
   }
 }
+function showMusic() {
+  const on = timer !== null && !!audio && audio.state === "running";
+  musicBtn.classList.toggle("on", on);
+  musicBtn.setAttribute("aria-pressed", on);
+  musicBtn.innerHTML = on ? "🎵 <span>ปิดเพลง</span>" : "🔇 <span>เปิดเพลง</span>";
+}
 function setMusic(on) {
   if (on) {
     if (!audio) {
@@ -566,6 +601,7 @@ function setMusic(on) {
       master = audio.createGain();
       master.gain.value = 0.16;
       master.connect(audio.destination);
+      audio.onstatechange = showMusic;
     }
     audio.resume();
     nextTime = audio.currentTime + 0.05;
@@ -576,13 +612,29 @@ function setMusic(on) {
     timer = null;
     if (audio) audio.suspend();
   }
-  musicBtn.classList.toggle("on", on);
-  musicBtn.setAttribute("aria-pressed", on);
-  musicBtn.innerHTML = on ? "🎵 <span>ปิดเพลง</span>" : "🔇 <span>เปิดเพลง</span>";
+  showMusic();
 }
-musicBtn.addEventListener("click", () => setMusic(timer === null));
-// หยุดเมื่อสลับไปแท็บอื่น เช่น ไปดูวิดีโอ
-document.addEventListener("visibilitychange", () => { if (document.hidden && timer !== null) setMusic(false); });
+// เปิดเพลงอัตโนมัติ เว้นแต่ผู้ชมเคยกดปิดไว้ (เพลงวนซ้ำเองไปเรื่อย ๆ)
+let wanted = true;
+try { wanted = localStorage.getItem("kb-music") !== "off"; } catch (x) {}
+const playing = () => timer !== null && audio.state === "running";
+musicBtn.addEventListener("click", () => {
+  wanted = !playing();
+  try { localStorage.setItem("kb-music", wanted ? "on" : "off"); } catch (x) {}
+  setMusic(wanted);
+});
+// เบราว์เซอร์ส่วนใหญ่ไม่ยอมให้มีเสียงก่อนผู้ชมแตะหน้าเว็บ จึงเริ่มทันทีที่แตะ คลิก หรือกดแป้นครั้งแรก
+const unlock = e => {
+  if (!wanted || (e.target.closest && e.target.closest("#music")) || (timer !== null && playing())) return;
+  setMusic(true);
+};
+["pointerdown", "touchend", "click", "keydown"].forEach(n => document.addEventListener(n, unlock, true));
+// หยุดเมื่อสลับไปแท็บอื่น เช่น ไปดูวิดีโอ แล้วเล่นต่อเมื่อกลับมา
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (timer !== null) setMusic(false); }
+  else if (wanted) setMusic(true);
+});
+if (wanted) setMusic(true);
 
 loginBtn.hidden = !api;
 render();
