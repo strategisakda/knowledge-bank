@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Knowledge Bank คลังความรู้ พช.พัทลุง</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Prompt:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -234,10 +234,31 @@ header::before,header::after{opacity:.55;transform:scale(.6)}
 #music.on{background:var(--pink);color:#fff}
 .editing #music{display:none}
 @media(max-width:640px){#music{width:52px;padding:0}#music span{display:none}}
+nav i,nav .short,nav a.home{display:none}
+nav i{font-style:normal}
+@media(max-width:640px){
+body{padding-bottom:96px}
+nav{position:fixed;top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-width:none;margin:0;padding:6px 4px;border-radius:28px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;overflow:visible;background:#fff;backdrop-filter:none;border:3px solid var(--navy);box-shadow:0 5px 0 rgba(43,54,116,.28),0 -8px 24px rgba(43,54,116,.12)}
+nav a,nav a.home{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 0;border-radius:18px;font-size:.66rem;line-height:1.3;-webkit-tap-highlight-color:transparent}
+nav .long{display:none}
+nav .short{display:block}
+nav i{display:grid;place-items:center;width:40px;height:34px;border-radius:16px;font-size:1.3rem;background:var(--s);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+nav a:nth-child(1){--s:#fff1c9}nav a:nth-child(2){--s:#eeebff}nav a:nth-child(3){--s:#dff3ff}nav a:nth-child(4){--s:#e6f8df}nav a:nth-child(5){--s:#ffe3ec}
+nav a:hover{background:transparent;color:var(--navy)}
+nav a.on,nav a.on:hover{background:transparent;color:var(--violet);font-weight:600}
+nav a.on i{background:var(--violet);transform:translateY(-12px) scale(1.18) rotate(-6deg);box-shadow:0 0 0 4px #fff,0 6px 12px rgba(108,92,231,.45)}
+nav a:active i{transform:scale(.88)}
+section{scroll-margin-top:0;padding-top:52px}
+#music{left:12px;bottom:calc(98px + env(safe-area-inset-bottom));width:46px;height:46px}
+#top{right:12px;bottom:calc(98px + env(safe-area-inset-bottom));width:46px;height:46px}
+footer{margin-bottom:-96px;padding-bottom:120px}
+.editing nav{display:none}
+}
+@media(max-width:640px){h3{flex-wrap:nowrap;border-radius:22px;text-align:left;font-size:.98rem}}
 </style>
 </head>
 <body>
-<header>
+<header id="home">
   <div class="hero">
     <div class="mascot-wrap"><span class="bubble">สวัสดีค่ะ<br>มาเรียนรู้กันนะคะ ✨</span><img class="mascot" src="assets/mascot.webp?v=4" alt="มาสคอตมโนราห์ถือตรา PT-RSM+" width="612" height="798"></div>
     <div class="hero-text">
@@ -256,11 +277,12 @@ header::before,header::after{opacity:.55;transform:scale(.6)}
   <a href="#activity"><i>🎬</i><b id="n-videos">0</b><small>วิดีโอกิจกรรม</small></a>
   <a href="#podcast"><i>🎙️</i><b id="n-pods">0</b><small>ตอน Podcast</small></a>
 </div>
-<nav>
-  <a href="#learn">E-learning</a>
-  <a href="#library">ห้องสมุด</a>
-  <a href="#activity">กิจกรรมเด่น 2569</a>
-  <a href="#podcast">Podcast</a>
+<nav aria-label="เมนูหลัก">
+  <a href="#home" class="home"><i aria-hidden="true">🏠</i><span class="long">หน้าแรก</span><span class="short">หน้าแรก</span></a>
+  <a href="#learn"><i aria-hidden="true">🎓</i><span class="long">E-learning</span><span class="short">เรียน</span></a>
+  <a href="#library"><i aria-hidden="true">📚</i><span class="long">ห้องสมุด</span><span class="short">ห้องสมุด</span></a>
+  <a href="#activity"><i aria-hidden="true">🎬</i><span class="long">กิจกรรมเด่น 2569</span><span class="short">กิจกรรม</span></a>
+  <a href="#podcast"><i aria-hidden="true">🎙️</i><span class="long">Podcast</span><span class="short">Podcast</span></a>
 </nav>
 <main>
   <section id="learn"><div class="head"><em>E-learning</em><h2>เรียนออนไลน์จากหน่วยงานและสถาบันต่าง ๆ</h2></div><div class="grid wide" id="courses"></div></section>
@@ -502,11 +524,12 @@ const topBtn = document.getElementById("top");
 topBtn.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
 const onScroll = () => {
   topBtn.classList.toggle("show", scrollY > 500);
-  let current = "";
+  let current = "#home";
   document.querySelectorAll("main section").forEach(s => { if (s.getBoundingClientRect().top < innerHeight * 0.4) current = "#" + s.id; });
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === current));
 };
 addEventListener("scroll", onScroll, { passive: true });
+onScroll();
 
 /* ===== เพลงประกอบ (แต่งขึ้นเอง สร้างเสียงในเบราว์เซอร์ ไม่ใช้ไฟล์เพลง) ===== */
 const musicBtn = document.getElementById("music");
