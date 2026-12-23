@@ -230,6 +230,10 @@ header::before,header::after{opacity:.55;transform:scale(.6)}
 .bubble{right:auto;left:-6px;top:4%}
 .bubble::after{left:auto;right:26px}
 @media(max-width:860px){.bubble{right:auto;left:-44px;top:2%}}
+#music{position:fixed;left:16px;bottom:18px;z-index:8;height:48px;padding:0 18px;border-radius:99px;border:3px solid var(--navy);background:#fff;color:var(--navy);box-shadow:0 5px 0 var(--navy)}
+#music.on{background:var(--pink);color:#fff}
+.editing #music{display:none}
+@media(max-width:640px){#music{width:52px;padding:0}#music span{display:none}}
 </style>
 </head>
 <body>
@@ -269,6 +273,7 @@ header::before,header::after{opacity:.55;transform:scale(.6)}
 </main>
 <footer><b>Knowledge Bank</b>จัดทำโดย สำนักงานพัฒนาชุมชนจังหวัดพัทลุง<br><button id="loginBtn" data-act="login" hidden>✏️ แก้ไขข้อมูล (ผู้ดูแล)</button></footer>
 <button id="top" type="button" aria-label="กลับขึ้นด้านบน" title="กลับขึ้นด้านบน">⬆️</button>
+<button id="music" type="button" aria-pressed="false">🔇 <span>เปิดเพลง</span></button>
 <div id="bar"><span>โหมดแก้ไข</span><button class="primary" data-act="save">💾 บันทึก</button><button data-act="exit">ออกจากโหมดแก้ไข</button></div>
 <dialog id="dlg"><form id="dlgForm" method="dialog"><h3 id="dlgTitle" style="margin:0"></h3><div id="dlgFields"></div>
 <menu><button type="button" onclick="dlg.close()">ยกเลิก</button><button class="primary" value="ok">ตกลง</button></menu></form></dialog>
@@ -502,6 +507,58 @@ const onScroll = () => {
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === current));
 };
 addEventListener("scroll", onScroll, { passive: true });
+
+/* ===== เพลงประกอบ (แต่งขึ้นเอง สร้างเสียงในเบราว์เซอร์ ไม่ใช้ไฟล์เพลง) ===== */
+const musicBtn = document.getElementById("music");
+// โน้ต MIDI ทีละครึ่งจังหวะ (0 = เว้น) และเสียงเบสห้องละหนึ่งตัว
+const MELODY = [72,76,79,76, 81,79,76,0, 74,77,81,77, 79,0,74,0, 76,79,84,79, 81,84,81,0, 79,76,74,76, 72,0,0,0];
+const BASS = [48,45,50,43,48,45,43,48];
+let audio, master, timer = null, step = 0, nextTime = 0;
+function tone(midi, time, length, type, volume) {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type;
+  o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+  g.gain.setValueAtTime(0.0001, time);
+  g.gain.exponentialRampToValueAtTime(volume, time + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, time + length);
+  o.connect(g).connect(master);
+  o.start(time);
+  o.stop(time + length + 0.05);
+}
+function schedule() {
+  while (nextTime < audio.currentTime + 0.3) {
+    const i = step % MELODY.length;
+    if (MELODY[i]) tone(MELODY[i], nextTime, 0.45, "triangle", 0.5);
+    if (i % 4 === 0) tone(BASS[i / 4], nextTime, 1, "sine", 0.55);
+    if (i % 4 === 2) tone(BASS[(i - 2) / 4] + 19, nextTime, 0.3, "sine", 0.2);
+    nextTime += 0.27;
+    step++;
+  }
+}
+function setMusic(on) {
+  if (on) {
+    if (!audio) {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      master = audio.createGain();
+      master.gain.value = 0.16;
+      master.connect(audio.destination);
+    }
+    audio.resume();
+    nextTime = audio.currentTime + 0.05;
+    clearInterval(timer);
+    timer = setInterval(schedule, 100);
+  } else {
+    clearInterval(timer);
+    timer = null;
+    if (audio) audio.suspend();
+  }
+  musicBtn.classList.toggle("on", on);
+  musicBtn.setAttribute("aria-pressed", on);
+  musicBtn.innerHTML = on ? "🎵 <span>ปิดเพลง</span>" : "🔇 <span>เปิดเพลง</span>";
+}
+musicBtn.addEventListener("click", () => setMusic(timer === null));
+// หยุดเมื่อสลับไปแท็บอื่น เช่น ไปดูวิดีโอ
+document.addEventListener("visibilitychange", () => { if (document.hidden && timer !== null) setMusic(false); });
 
 loginBtn.hidden = !api;
 render();
