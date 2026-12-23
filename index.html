@@ -115,14 +115,49 @@ section{padding-top:60px}
 .body{padding:10px 12px 14px;font-size:.84rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== แบนเนอร์หัวเว็บ ===== */
+header{padding:34px 20px 0}
+.hero{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);align-items:end;gap:10px}
+.hero img{display:block;height:auto}
+.mascot{width:100%;max-width:320px;justify-self:end;align-self:end;margin-bottom:58px;filter:drop-shadow(0 18px 26px rgba(0,0,0,.35));animation:float 6s ease-in-out infinite}
+.man{width:100%;max-width:330px;justify-self:start;margin-bottom:46px;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 16px 26px rgba(0,0,0,.35))}
+.hero-text{align-self:center;padding-bottom:120px}
+.logo{width:104px;margin:0 auto 14px;filter:drop-shadow(0 0 14px rgba(255,255,255,.55))}
+header h1{font-size:clamp(2.1rem,4.4vw,4rem);white-space:nowrap}
+.wave{position:absolute;left:0;bottom:-1px;width:100%;height:90px;z-index:2}
+.hero{position:relative;z-index:3}
+.hero::before{content:"";position:absolute;left:50%;top:45%;width:620px;height:620px;transform:translate(-50%,-50%);z-index:-1;border-radius:50%;background:repeating-conic-gradient(rgba(255,217,138,.11) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 68%);mask:radial-gradient(circle,#000 10%,transparent 68%)}
+.wave{pointer-events:none}
+.stats{margin-top:-18px}
+@keyframes float{50%{transform:translateY(-10px)}}
+@media(max-width:860px){
+header{padding:26px 12px 0}
+.hero{grid-template-columns:1fr 1fr;gap:0 8px}
+.hero-text{grid-column:1/-1;grid-row:1;padding-bottom:18px}
+.mascot{grid-column:1;grid-row:2;max-width:170px;margin-bottom:44px}
+.man{grid-column:2;grid-row:2;max-width:200px;margin-bottom:36px}
+.logo{width:80px}
+.wave{height:60px}
+.stats{margin-top:-10px}
+}
+@media(prefers-reduced-motion:reduce){.mascot{animation:none}}
 </style>
 </head>
 <body>
 <header>
-  <span class="pill">ยินดีต้อนรับสู่ระบบ</span>
-  <h1>Knowledge <span>Bank</span></h1>
-  <p class="sub">คลังความรู้เพื่อชาว พช.พัทลุง</p>
-  <p class="org">ระบบสารสนเทศเพื่อการพัฒนาชุมชน PT-RSM+ · สำนักงานพัฒนาชุมชนจังหวัดพัทลุง</p>
+  <div class="hero">
+    <img class="mascot" src="assets/mascot.webp" alt="มาสคอตมโนราห์ถือตรา PT-RSM+" width="511" height="720">
+    <div class="hero-text">
+      <img class="logo" src="assets/logo.webp" alt="ตรากรมการพัฒนาชุมชน" width="300" height="300">
+      <span class="pill">ยินดีต้อนรับสู่ระบบ</span>
+      <h1>Knowledge <span>Bank</span></h1>
+      <p class="sub">คลังความรู้เพื่อชาว พช.พัทลุง</p>
+      <p class="org">ระบบสารสนเทศเพื่อการพัฒนาชุมชน PT-RSM+<br>สำนักงานพัฒนาชุมชนจังหวัดพัทลุง</p>
+    </div>
+    <img class="man" src="assets/man.webp" alt="" width="363" height="452">
+  </div>
+  <svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#f5b23d" opacity=".55" d="M0 52C240 10 480 10 720 40s480 40 720-6v56H0z"/><path fill="#f5f6fc" d="M0 66c240-36 480-36 720-10s480 36 720-4v38H0z"/></svg>
 </header>
 <div class="stats">
   <a href="#learn"><i>🎓</i><b id="n-courses">0</b><small>แหล่ง E-learning</small></a>
