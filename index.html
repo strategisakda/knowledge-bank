@@ -167,6 +167,8 @@ const safe = u => /^https?:\/\//i.test(u) ? esc(u) : "#";
 const ytId = u => (u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/) || [])[1];
 const driveId = u => (u.match(/(?:drive|docs)\.google\.com\/.*?(?:\/d\/|[?&]id=)([\w-]+)/) || [])[1];
 
+// ปกที่เก็บไว้ในโฟลเดอร์ covers/ สำหรับไฟล์ที่ Drive ไม่สร้างภาพให้ (ชื่อไฟล์ = รหัสไฟล์ Drive)
+const LOCAL_COVERS = ["16zmNk_RWTcD7neahDLg7qFCfbjUngPSk"];
 const splitCover = u => { const [link, c] = u.split("#cover="); return [link, c ? decodeURIComponent(c) : ""]; };
 
 function cover(section, full, title) {
@@ -178,6 +180,7 @@ function cover(section, full, title) {
   const blank = '<span class="blank">📄<small>' + esc(title) + '</small></span>';
   if (own) return '<div class="cover"><img loading="lazy" alt="" referrerpolicy="no-referrer" src="' + (driveId(own) ? "https://drive.google.com/thumbnail?id=" + driveId(own) + "&sz=w400" : safe(own)) + '"></div>';
   const id = driveId(url);
+  if (LOCAL_COVERS.includes(id)) return '<div class="cover"><img loading="lazy" alt="" src="covers/' + id + '.png"></div>';
   const inner = id ? '<img loading="lazy" alt="" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=' + id + '&sz=w400" onerror="this.nextElementSibling.hidden=false;this.remove()">' + blank.replace('class="blank"', 'class="blank" hidden')
     : url.includes("/folders/") ? "📁" : blank;
   return '<div class="cover">' + inner + "</div>";
