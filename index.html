@@ -38,6 +38,9 @@ h3{color:var(--navy);font-size:1.1rem;margin:28px 0 14px}
 #q:focus{border-color:var(--navy)}
 #none{display:none;margin-top:20px}
 footer{margin-top:80px;background:var(--navy);color:#fff;text-align:center;padding:28px 16px;font-weight:300}
+.cover [hidden]{display:none}
+.blank{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;text-align:center;font-size:2.4rem;color:var(--navy);width:100%;height:100%;justify-content:center;background:linear-gradient(160deg,#eef0fb,#fbe9f1)}
+.blank small{font-size:.85rem;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .item{display:flex;flex-direction:column;gap:6px}
 .item>.card{flex:1}
 .tools{display:flex;gap:4px;flex-wrap:wrap}
@@ -164,14 +167,19 @@ const safe = u => /^https?:\/\//i.test(u) ? esc(u) : "#";
 const ytId = u => (u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/) || [])[1];
 const driveId = u => (u.match(/(?:drive|docs)\.google\.com\/.*?(?:\/d\/|[?&]id=)([\w-]+)/) || [])[1];
 
-function cover(section, url) {
+const splitCover = u => { const [link, c] = u.split("#cover="); return [link, c ? decodeURIComponent(c) : ""]; };
+
+function cover(section, full, title) {
+  const [url, own] = splitCover(full);
   if (section === "videos" || section === "pods") {
     const id = ytId(url);
     return id ? '<img class="thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg">' : "";
   }
+  const blank = '<span class="blank">📄<small>' + esc(title) + '</small></span>';
+  if (own) return '<div class="cover"><img loading="lazy" alt="" referrerpolicy="no-referrer" src="' + (driveId(own) ? "https://drive.google.com/thumbnail?id=" + driveId(own) + "&sz=w400" : safe(own)) + '"></div>';
   const id = driveId(url);
-  const inner = id ? '<img loading="lazy" alt="" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=' + id + '&sz=w400" onerror="this.replaceWith(\'📄\')">'
-    : url.includes("/folders/") ? "📁" : "📄";
+  const inner = id ? '<img loading="lazy" alt="" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=' + id + '&sz=w400" onerror="this.nextElementSibling.hidden=false;this.remove()">' + blank.replace('class="blank"', 'class="blank" hidden')
+    : url.includes("/folders/") ? "📁" : blank;
   return '<div class="cover">' + inner + "</div>";
 }
 
@@ -179,8 +187,8 @@ function card(r, i) {
   const [section, , title, url] = r;
   const tools = editing ? '<div class="tools"><button data-act="up" data-i="' + i + '" title="เลื่อนไปก่อน">◀</button><button data-act="down" data-i="' + i + '" title="เลื่อนไปหลัง">▶</button><button data-act="edit" data-i="' + i + '">✏️ แก้</button><button data-act="del" data-i="' + i + '">🗑 ลบ</button></div>' : "";
   const body = section === "courses" ? "<b>" + esc(title) + "</b><span>เข้าเรียน →</span>"
-    : cover(section, url) + '<div class="body">' + (section === "library" ? "" : "▶ ") + esc(title) + "</div>";
-  return '<div class="item' + (section === "library" ? " doc" : "") + '"><a class="card' + (section === "courses" ? " course" : "") + '" href="' + safe(url) + '" target="_blank" rel="noopener">' + body + "</a>" + tools + "</div>";
+    : cover(section, url, title) + '<div class="body">' + (section === "library" ? "" : "▶ ") + esc(title) + "</div>";
+  return '<div class="item' + (section === "library" ? " doc" : "") + '"><a class="card' + (section === "courses" ? " course" : "") + '" href="' + safe(splitCover(url)[0]) + '" target="_blank" rel="noopener">' + body + "</a>" + tools + "</div>";
 }
 
 const addButton = (section, group) => editing ? '<button class="add" data-act="add" data-s="' + section + '" data-g="' + esc(group) + '">+ เพิ่มรายการ</button>' : "";
@@ -218,7 +226,7 @@ q.addEventListener("input", search);
 function ask(heading, fields) {
   return new Promise(done => {
     dlgTitle.textContent = heading;
-    dlgFields.innerHTML = fields.map(f => "<label>" + f.label + '<input name="' + f.name + '" type="' + (f.type || "text") + '" value="' + esc(f.value || "") + '" required></label>').join("");
+    dlgFields.innerHTML = fields.map(f => "<label>" + f.label + '<input name="' + f.name + '" type="' + (f.type || "text") + '" value="' + esc(f.value || "") + '"' + (f.optional ? "" : " required") + '></label>').join("");
     dlg.returnValue = "";
     dlg.onclose = () => done(dlg.returnValue === "ok" ? Object.fromEntries(new FormData(dlgForm)) : null);
     dlg.showModal();
@@ -251,10 +259,14 @@ document.addEventListener("click", async e => {
     catch (x) { alert(x.message); }
   } else if (act === "add" || act === "edit") {
     const r = act === "edit" ? rows[i] : [b.dataset.s, g, "", ""];
-    const v = await ask(act === "edit" ? "แก้ไขรายการ" : "เพิ่มรายการ", [{ name: "t", label: "ชื่อที่แสดง", value: r[2] }, { name: "u", label: "ลิงก์ (วางได้ทั้งลิงก์)", type: "url", value: r[3] }]);
+    const v = await ask(act === "edit" ? "แก้ไขรายการ" : "เพิ่มรายการ", [{ name: "t", label: "ชื่อที่แสดง", value: r[2] }, { name: "u", label: "ลิงก์ (วางได้ทั้งลิงก์)", type: "url", value: splitCover(r[3])[0] }, ...(r[0] === "library" ? [{ name: "c", label: "ลิงก์รูปปก (ไม่บังคับ) เช่น ลิงก์รูปใน Drive", type: "url", value: splitCover(r[3])[1], optional: true }] : [])]);
     if (!v) return;
     if (!/^https?:\/\//i.test(v.u.trim())) return alert("ลิงก์ต้องขึ้นต้นด้วย http หรือ https");
-    const row = [r[0], r[1], v.t.trim(), v.u.trim()];
+    const c = (v.c || "").trim();
+    if (c && !/^https?:\/\//i.test(c)) return alert("ลิงก์รูปปกต้องขึ้นต้นด้วย http หรือ https");
+    const link = v.u.trim().split("#cover=")[0] + (c ? "#cover=" + encodeURIComponent(c) : "");
+    if (link.length > 500) return alert("ลิงก์ยาวเกินไป");
+    const row = [r[0], r[1], v.t.trim(), link];
     changed(act === "edit" ? rows.map((x, n) => n === i ? row : x) : [...rows, row]);
   } else if (act === "del") {
     if (confirm("ลบ \"" + rows[i][2] + "\" ใช่ไหม")) {
