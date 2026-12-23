@@ -38,6 +38,22 @@ h3{color:var(--navy);font-size:1.1rem;margin:28px 0 14px}
 #q:focus{border-color:var(--navy)}
 #none{display:none;margin-top:20px}
 footer{margin-top:80px;background:var(--navy);color:#fff;text-align:center;padding:28px 16px;font-weight:300}
+.item{display:flex;flex-direction:column;gap:6px}
+.item>.card{flex:1}
+.tools{display:flex;gap:4px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;color:var(--navy)}
+.add{border:2px dashed var(--pink);color:var(--pink);min-height:90px;border-radius:16px}
+.wide-add{width:100%;min-height:50px;margin-top:22px}
+#bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;box-shadow:0 -4px 18px rgba(0,0,0,.15);padding:12px;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.editing #bar{display:flex}
+.editing{padding-bottom:90px}
+.primary{background:var(--pink);border-color:var(--pink);color:#fff;padding:8px 24px}
+dialog{margin:auto;border:0;border-radius:16px;padding:24px;width:min(440px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(20,25,60,.5)}
+dialog label{display:block;margin-top:12px;font-size:.9rem}
+dialog input{display:block;width:100%;font:inherit;padding:9px 12px;border:2px solid var(--line);border-radius:10px;margin-top:4px}
+dialog menu{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+#loginBtn{margin-top:12px;background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 </style>
 </head>
 <body>
@@ -62,10 +78,13 @@ footer{margin-top:80px;background:var(--navy);color:#fff;text-align:center;paddi
   <section id="activity"><h2>สรุปกิจกรรมเด่นประจำเดือน สพจ.พัทลุง ปี 2569</h2><div class="grid wide" id="videos"></div></section>
   <section id="podcast"><h2>พช.พัทลุง PODCAST</h2><div class="grid wide" id="pods"></div></section>
 </main>
-<footer>จัดทำโดย สำนักงานพัฒนาชุมชนจังหวัดพัทลุง</footer>
+<footer>จัดทำโดย สำนักงานพัฒนาชุมชนจังหวัดพัทลุง<br><button id="loginBtn" data-act="login" hidden>✏️ แก้ไขข้อมูล (ผู้ดูแล)</button></footer>
+<div id="bar"><span>โหมดแก้ไข</span><button class="primary" data-act="save">💾 บันทึก</button><button data-act="exit">ออกจากโหมดแก้ไข</button></div>
+<dialog id="dlg"><form id="dlgForm" method="dialog"><h3 id="dlgTitle" style="margin:0"></h3><div id="dlgFields"></div>
+<menu><button type="button" onclick="dlg.close()">ยกเลิก</button><button class="primary" value="ok">ตกลง</button></menu></form></dialog>
 
 <script>
-/* ===== แก้ไข/เพิ่มข้อมูลได้ที่ส่วนนี้ ===== */
+/* ===== ข้อมูลตั้งต้น (ใช้จนกว่าจะบันทึกครั้งแรก) ===== */
 const COURSES = [
   ["สำนักงาน ก.พ.", "https://learningportal.ocsc.go.th/learningportal"],
   ["THAI MOOC", "https://thaimooc.ac.th/"],
@@ -125,31 +144,154 @@ const PODCASTS = [
 ];
 /* ===== จบส่วนข้อมูล ===== */
 
-const link = (href, cls, html) => `<a class="card ${cls}" href="${href}" target="_blank" rel="noopener">${html}</a>`;
-courses.innerHTML = COURSES.map(([n,u]) => link(u, "course", `<b>${n}</b><span>เข้าเรียน →</span>`)).join("");
-const video = ([n,id]) => link(`https://www.youtube.com/watch?v=${id}`, "", `<img class="thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"><div class="body">▶ ${n}</div>`);
-videos.innerHTML = VIDEOS.map(video).join("");
-pods.innerHTML = PODCASTS.map(video).join("");
-shelves.innerHTML = Object.entries(SHELVES).map(([title, docs]) => `<div class="shelf"><h3>${title}</h3><div class="grid">${docs.map(([n,id,type]) => link(
-  type === "folder" ? `https://drive.google.com/drive/folders/${id}` : `https://drive.google.com/file/d/${id}/view`, "doc",
-  `<div class="cover">${type === "folder" ? "📁" : `<img loading="lazy" alt="" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=${id}&sz=w400" onerror="this.replaceWith('📄')">`}</div><div class="body">${n}</div>`)).join("")}</div></div>`).join("");
+/* ===== ระบบแก้ไขจากหน้าเว็บ ===== */
+const API_URL = "https://script.google.com/macros/s/AKfycbyoTCON_9-Q6pkhk-DmxP5Yo453RhvaT6zPojJ-IB_bEenxNfsQsV3Qj1DhFIlHKZvH/exec"; // ลิงก์เว็บแอป Apps Script (ลงท้ายด้วย /exec)
+const api = window.KB_API || API_URL;
 
-q.addEventListener("input", () => {
+const driveUrl = (id, type) => type === "folder" ? "https://drive.google.com/drive/folders/" + id : "https://drive.google.com/file/d/" + id + "/view";
+const yt = id => "https://www.youtube.com/watch?v=" + id;
+const DEFAULT_ROWS = [
+  ...COURSES.map(([t,u]) => ["courses", "", t, u]),
+  ...Object.entries(SHELVES).flatMap(([g, docs]) => docs.map(([t,id,type]) => ["library", g, t, driveUrl(id, type)])),
+  ...VIDEOS.map(([t,id]) => ["videos", "", t, yt(id)]),
+  ...PODCASTS.map(([t,id]) => ["pods", "", t, yt(id)])
+];
+
+let rows = DEFAULT_ROWS, saved = DEFAULT_ROWS, version = 0, password = "", editing = false, dirty = false;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe = u => /^https?:\/\//i.test(u) ? esc(u) : "#";
+const ytId = u => (u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/) || [])[1];
+const driveId = u => (u.match(/(?:drive|docs)\.google\.com\/.*?(?:\/d\/|[?&]id=)([\w-]+)/) || [])[1];
+
+function cover(section, url) {
+  if (section === "videos" || section === "pods") {
+    const id = ytId(url);
+    return id ? '<img class="thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg">' : "";
+  }
+  const id = driveId(url);
+  const inner = id ? '<img loading="lazy" alt="" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=' + id + '&sz=w400" onerror="this.replaceWith(\'📄\')">'
+    : url.includes("/folders/") ? "📁" : "📄";
+  return '<div class="cover">' + inner + "</div>";
+}
+
+function card(r, i) {
+  const [section, , title, url] = r;
+  const tools = editing ? '<div class="tools"><button data-act="up" data-i="' + i + '" title="เลื่อนไปก่อน">◀</button><button data-act="down" data-i="' + i + '" title="เลื่อนไปหลัง">▶</button><button data-act="edit" data-i="' + i + '">✏️ แก้</button><button data-act="del" data-i="' + i + '">🗑 ลบ</button></div>' : "";
+  const body = section === "courses" ? "<b>" + esc(title) + "</b><span>เข้าเรียน →</span>"
+    : cover(section, url) + '<div class="body">' + (section === "library" ? "" : "▶ ") + esc(title) + "</div>";
+  return '<div class="item' + (section === "library" ? " doc" : "") + '"><a class="card' + (section === "courses" ? " course" : "") + '" href="' + safe(url) + '" target="_blank" rel="noopener">' + body + "</a>" + tools + "</div>";
+}
+
+const addButton = (section, group) => editing ? '<button class="add" data-act="add" data-s="' + section + '" data-g="' + esc(group) + '">+ เพิ่มรายการ</button>' : "";
+
+function render() {
+  const of = s => rows.map((r, i) => [r, i]).filter(([r]) => r[0] === s);
+  for (const [id, s] of [["courses","courses"], ["videos","videos"], ["pods","pods"]])
+    document.getElementById(id).innerHTML = of(s).filter(([r]) => r[2]).map(([r,i]) => card(r,i)).join("") + addButton(s, "");
+  const groups = [...new Set(of("library").map(([r]) => r[1]))];
+  shelves.innerHTML = groups.map(g => '<div class="shelf"><h3>' + esc(g) + (editing ? ' <button data-act="rengroup" data-g="' + esc(g) + '">✏️</button> <button data-act="delgroup" data-g="' + esc(g) + '">🗑</button>' : "") + '</h3><div class="grid">'
+    + of("library").filter(([r]) => r[1] === g && r[2]).map(([r,i]) => card(r,i)).join("") + addButton("library", g) + "</div></div>").join("")
+    + (editing ? '<button class="add wide-add" data-act="addgroup">+ เพิ่มหมวดเอกสาร</button>' : "");
+  document.body.classList.toggle("editing", editing);
+  search();
+}
+
+function search() {
   const k = q.value.trim().toLowerCase();
   let total = 0;
   document.querySelectorAll(".shelf").forEach(s => {
     const all = s.querySelector("h3").textContent.toLowerCase().includes(k);
     let shown = 0;
     s.querySelectorAll(".doc").forEach(d => {
-      const hit = all || d.textContent.toLowerCase().includes(k);
+      const hit = !k || all || d.querySelector(".body").textContent.toLowerCase().includes(k);
       d.style.display = hit ? "" : "none";
       if (hit) shown++;
     });
-    s.style.display = shown ? "" : "none";
+    s.style.display = shown || !k ? "" : "none";
     total += shown;
   });
-  none.style.display = total ? "none" : "block";
+  none.style.display = k && !total ? "block" : "none";
+}
+q.addEventListener("input", search);
+
+function ask(heading, fields) {
+  return new Promise(done => {
+    dlgTitle.textContent = heading;
+    dlgFields.innerHTML = fields.map(f => "<label>" + f.label + '<input name="' + f.name + '" type="' + (f.type || "text") + '" value="' + esc(f.value || "") + '" required></label>').join("");
+    dlg.returnValue = "";
+    dlg.onclose = () => done(dlg.returnValue === "ok" ? Object.fromEntries(new FormData(dlgForm)) : null);
+    dlg.showModal();
+  });
+}
+
+async function send(body) {
+  const res = await fetch(api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+  const out = await res.json();
+  if (!out.ok) throw new Error(out.error);
+  return out;
+}
+
+function adopt(out) {
+  version = out.version;
+  rows = saved = out.rows.length ? out.rows : DEFAULT_ROWS;
+}
+
+function changed(next) { rows = next; dirty = true; render(); }
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  e.preventDefault();
+  const act = b.dataset.act, i = +b.dataset.i, g = b.dataset.g;
+  if (act === "login") {
+    const v = await ask("เข้าสู่โหมดแก้ไข", [{ name: "p", label: "รหัสผ่านผู้ดูแล", type: "password" }]);
+    if (!v) return;
+    try { adopt(await send({ action: "login", password: v.p })); password = v.p; editing = true; dirty = false; render(); }
+    catch (x) { alert(x.message); }
+  } else if (act === "add" || act === "edit") {
+    const r = act === "edit" ? rows[i] : [b.dataset.s, g, "", ""];
+    const v = await ask(act === "edit" ? "แก้ไขรายการ" : "เพิ่มรายการ", [{ name: "t", label: "ชื่อที่แสดง", value: r[2] }, { name: "u", label: "ลิงก์ (วางได้ทั้งลิงก์)", type: "url", value: r[3] }]);
+    if (!v) return;
+    if (!/^https?:\/\//i.test(v.u.trim())) return alert("ลิงก์ต้องขึ้นต้นด้วย http หรือ https");
+    const row = [r[0], r[1], v.t.trim(), v.u.trim()];
+    changed(act === "edit" ? rows.map((x, n) => n === i ? row : x) : [...rows, row]);
+  } else if (act === "del") {
+    if (confirm("ลบ \"" + rows[i][2] + "\" ใช่ไหม")) {
+      const [s, grp] = rows[i];
+      const next = rows.filter((x, n) => n !== i);
+      // เก็บหมวดว่างไว้ ไม่ให้หายไปพร้อมรายการสุดท้าย
+      if (s === "library" && !next.some(x => x[0] === s && x[1] === grp)) next.push([s, grp, "", ""]);
+      changed(next);
+    }
+  } else if (act === "up" || act === "down") {
+    const same = rows.map((x, n) => n).filter(n => rows[n][0] === rows[i][0] && rows[n][1] === rows[i][1] && rows[n][2]);
+    const j = same[same.indexOf(i) + (act === "up" ? -1 : 1)];
+    if (j === undefined) return;
+    const next = [...rows];
+    [next[i], next[j]] = [next[j], next[i]];
+    changed(next);
+  } else if (act === "addgroup" || act === "rengroup") {
+    const v = await ask(act === "addgroup" ? "เพิ่มหมวดเอกสาร" : "เปลี่ยนชื่อหมวด", [{ name: "n", label: "ชื่อหมวด", value: g }]);
+    if (!v || !v.n.trim()) return;
+    changed(act === "addgroup" ? [...rows, ["library", v.n.trim(), "", ""]] : rows.map(x => x[0] === "library" && x[1] === g ? [x[0], v.n.trim(), x[2], x[3]] : x));
+  } else if (act === "delgroup") {
+    if (confirm("ลบหมวด \"" + g + "\" พร้อมเอกสารในหมวดทั้งหมดใช่ไหม")) changed(rows.filter(x => !(x[0] === "library" && x[1] === g)));
+  } else if (act === "save") {
+    b.disabled = true;
+    try { adopt(await send({ action: "save", password, version, rows })); dirty = false; render(); alert("บันทึกแล้ว"); }
+    catch (x) { alert("บันทึกไม่สำเร็จ: " + x.message); }
+    b.disabled = false;
+  } else if (act === "exit") {
+    if (dirty && !confirm("ยังไม่ได้บันทึก ต้องการออกใช่ไหม")) return;
+    rows = saved; editing = false; dirty = false; password = ""; render();
+  }
 });
+window.addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
+
+loginBtn.hidden = !api;
+render();
+if (api) fetch(api).then(r => r.json()).then(out => { if (out.ok && !editing) { adopt(out); render(); } }).catch(() => {});
 </script>
 </body>
 </html>
